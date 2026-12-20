@@ -205,7 +205,7 @@ def handle_document(intent, request, target_files, k=None):
                 allowed_doc_ids=set(target_files.documents),
             )
             logger.debug("Retrieval result", extra={"chunks_count": len(result) if result else 0})
-            context = build_context(result)
+            context = result
             final_answer = final_rag_llm(request.query, context)
             return final_answer
 
