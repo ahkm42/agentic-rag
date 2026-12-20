@@ -1,0 +1,18 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+ENV PYTHONPATH=/app
+
+COPY pyproject.toml .
+RUN python -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml", "rb"))["project"]["optional-dependencies"]["frontend"]))' > /tmp/frontend-requirements.txt \
+    && pip install --no-cache-dir -r /tmp/frontend-requirements.txt \
+    && rm /tmp/frontend-requirements.txt
+
+COPY frontend ./frontend
+COPY config ./config
+COPY core ./core
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "frontend/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+
