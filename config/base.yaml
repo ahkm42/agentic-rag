@@ -1,6 +1,6 @@
 llm:
   strong_model: "Qwen/Qwen3-8B"
-  fast_model: "Qwen/Qwen3-4B"
+  fast_model: "openrouter/free"
   embedding_model: "BAAI/bge-small-en-v1.5"
   server_url: "http://127.0.0.1:8080/v1"
   temperature: 0.1

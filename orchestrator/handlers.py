@@ -430,7 +430,7 @@ def handle_multimodal(intent, request, target_files, k=None):
 def handle_general(intent, request):
     ##TODO change this to a better handler
     response = HF_LLM.client.chat.completions.create(
-        model=HF_LLM.model_name, messages=[{"role": "user", "content": request.query}]
+        model=HF_LLM.fast_model_name, messages=[{"role": "user", "content": request.query}]
     )
     return response.choices[0].message.content
 

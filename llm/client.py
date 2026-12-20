@@ -25,14 +25,14 @@ class HF_LLM:
 
 
 def set_environ():
-    os.environ["HF_HOME"] = r"D:\models\huggingface"
-    os.environ["TORCH_HOME"] = r"D:\models\torch_models"
+    os.environ["HF_HOME"] = "/root/.cache/huggingface"
+    os.environ["TORCH_HOME"] = "/root/.cache/torch"
 
 
 def load_api_key():
     load_dotenv()
     hf_api_key = os.getenv("HUGGIN_FACE_API")
-    open_router_api_key = os.getenv("OPEN_ROUter_API_KEY")
+    open_router_api_key = os.getenv("OPEN_ROUTER_API_KEY")
     HF_LLM.api_key = open_router_api_key
 
 
