@@ -20,6 +20,14 @@ def user_doc_ids(user_id: str, db_session) -> list[str]:
     return [r[0] for r in rows]
 
 
+def user_herb_doc_ids(user_id: str, db_session) -> list[str]:
+    from database.models import UserDocument
+    rows = db_session.query(UserDocument.doc_id).filter(
+        UserDocument.user_id == user_id, UserDocument.kind == "herb"
+    ).all()
+    return [r[0] for r in rows]
+
+
 def normalize_name(name: str) -> str:
     name = Path(name).name.lower()
 
@@ -83,9 +91,13 @@ def resolve_targets(query: str, active_ctx: ActiveContext, session_ctx: SessionC
         result.documents.extend(session_ctx.session_documents)
         result.documents.extend(session_ctx.session_audio)
         result.images.extend(session_ctx.session_images)
+        if not session_ctx.session_documents:
+            result.documents.extend(user_doc_ids(user_id, db_session))
 
     if contains_signal(q, ALL_FILES_SIGNALS):
         result.documents.extend(user_doc_ids(user_id, db_session))  # user scope: every chat
+
+    result.documents.extend(user_herb_doc_ids(user_id, db_session))
 
     result.documents = list(set(result.documents))
     result.images = list(set(result.images))
@@ -180,5 +192,8 @@ def resolve(request: UserRequest, active_ctx, session_ctx,user_id: str, db: Sess
 
     if resolved.confidence < 0.6:
         resolved = llm_reference_resolver(query, active_ctx, user_id, db)
+        permitted_ids = set(user_doc_ids(user_id, db))
+        resolved.documents = [doc_id for doc_id in resolved.documents if doc_id in permitted_ids]
+        resolved.images = [doc_id for doc_id in resolved.images if doc_id in permitted_ids]
 
     return resolved

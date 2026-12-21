@@ -1,4 +1,5 @@
 from functools import lru_cache
+import re
 
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
@@ -63,8 +64,26 @@ def contains_any(query: str, keywords: list[str]) -> bool:
     return any(keyword.lower().strip() in query for keyword in keywords)
 
 
+def is_clear_general_conversation(query: str) -> bool:
+    q = query.lower().strip()
+    if re.match(r"^(?:hi|hello|hey|greetings)\b", q):
+        return True
+    if re.match(r"^(?:how are you|how's it going)\b", q):
+        return True
+    if re.match(r"^(?:thanks?|thank you)\b", q):
+        return True
+    if re.match(r"^tell me a joke\b", q):
+        return True
+    if re.search(r"\b(?:weather|forecast)\b", q):
+        return True
+    return False
+
+
 def classify_query(query: str, ctx: QueryContext) -> Intent:
     q = query.lower().strip()
+
+    if is_clear_general_conversation(q):
+        return Intent.GENERAL_CHAT
 
     has_any_documents = ctx.has_document or ctx.has_stored_documents
 
@@ -94,6 +113,19 @@ def classify_query(query: str, ctx: QueryContext) -> Intent:
             return Intent.COMPARE_DOCUMENTS
 
     if has_any_documents:
+        factual_artifact_question = (
+            re.search(r"\b(?:what|why|how|when|where|who|which)\b", q)
+            and re.search(r"\b(?:pr|pull request|slack|message|document|artifact)\b", q)
+        )
+        explicit_summary_request = re.search(
+            r"\b(?:summarize|summarise|tldr)\b"
+            r"|\b(?:what is|what's|give|provide|show|write|create|produce)\s+"
+            r"(?:me\s+)?(?:(?:a|an|the)\s+)?(?:(?:brief|short|concise)\s+)?summary\b",
+            q,
+        )
+        if factual_artifact_question and not explicit_summary_request:
+            return Intent.DOCUMENT_QA
+
         if contains_any(q, EN_OVERVIEW) or contains_any(q, FA_OVERVIEW):
             return Intent.DOCUMENT_OVERVIEW
 

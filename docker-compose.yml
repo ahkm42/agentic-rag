@@ -17,6 +17,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
+      - .:/app
       - ./chatbot.db:/app/chatbot.db
       - chatbot_storage:/app/storage
     environment:

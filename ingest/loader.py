@@ -9,6 +9,7 @@ from ingest.handlers.non_digital_pdf_handler import process_scanned_pdf
 from ingest.handlers.word_handler import process_docx
 from ingest.handlers.excel_handler import process_excel
 from ingest.handlers.pp_handler import process_pptx
+from ingest.handlers.herb_handler import process_herb_json
 
 
 def detect_file_type(file_path):
@@ -24,6 +25,8 @@ def detect_file_type(file_path):
 
 
 def get_doc_chunks(file_path):
+    if Path(file_path).suffix.lower() == ".json":
+        return process_herb_json(file_path)
     mime, suffix, path = detect_file_type(file_path)
 
     if mime == "application/pdf":

@@ -26,6 +26,9 @@ class Chunk:
     image_refs: Dict[int, str] = field(default_factory=dict)
     table_refs: Dict[int, str] = field(default_factory=dict)
     token_count: int = 0
+    product_id: str = ""
+    source_type: str = ""
+    artifact_id: str = ""
 
 
 @dataclass

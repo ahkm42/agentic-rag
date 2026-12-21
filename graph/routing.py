@@ -49,7 +49,7 @@ def dispatch_branch(state: AgentState) -> Route:
     if route:
         return route
 
-    if request.audio or request.images or request.documents:
+    if request.audio or request.images:
         return "multimodal"
 
     return "document"
@@ -94,7 +94,7 @@ def get_evaluator_chain():
     )
     evaluator_chain = (
         eval_prompt
-        | HF_LLM.fast_llm.bind(max_tokens=30, temprature=0)
+        | HF_LLM.fast_llm.bind(max_tokens=30, temperature=0)
         | StrOutputParser()
     )
     #

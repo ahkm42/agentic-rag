@@ -480,7 +480,10 @@ def handle_uploads(
                     doc_type=getattr(meta, "doc_type", "GENERAL")
                     if meta
                     else "GENERAL",
-                    kind="document",
+                    kind=(
+                        "herb" if getattr(meta, "source_type", "") == "herb"
+                        else "document"
+                    ),
                 )
                 create_session_document(
                     db_session, session_id, user_id, doc_id, kind="document"

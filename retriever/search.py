@@ -40,9 +40,15 @@ def search_text(query: str, k: int = None, oversample_factor: int = 4, allowed_d
         if allowed_doc_ids is not None and chunk.doc_id not in allowed_doc_ids:
             continue
 
-        if chunk.text in seen_texts:
+        provenance = (
+            getattr(chunk, "product_id", ""),
+            getattr(chunk, "source_type", ""),
+            getattr(chunk, "artifact_id", ""),
+        )
+        text_key = (chunk.text, provenance)
+        if text_key in seen_texts:
             continue
-        seen_texts.add(chunk.text)
+        seen_texts.add(text_key)
 
         results.append({
             "faiss_score":  round(float(score), 4),
@@ -51,6 +57,9 @@ def search_text(query: str, k: int = None, oversample_factor: int = 4, allowed_d
             "chunk_index":  chunk.chunk_index,
             "chunk_type":   chunk.chunk_type,
             "section_path": chunk.section_path,
+            "product_id":   provenance[0],
+            "source_type":  provenance[1],
+            "artifact_id":  provenance[2],
             "image_refs":   chunk.image_refs,
             "table_refs":   chunk.table_refs,
         })

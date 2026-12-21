@@ -1,5 +1,5 @@
 llm:
-  strong_model: "Qwen/Qwen3-8B"
+  strong_model: "openrouter/free"
   fast_model: "openrouter/free"
   embedding_model: "BAAI/bge-small-en-v1.5"
   server_url: "http://127.0.0.1:8080/v1"

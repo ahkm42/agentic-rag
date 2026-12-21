@@ -56,7 +56,7 @@ class TestGraphState(unittest.TestCase):
         )
         self.assertEqual(dispatch_branch(state), "general")
 
-    def test_dispatch_routes_to_multimodal(self):
+    def test_dispatch_routes_document_only_to_document(self):
         from graph.routing import dispatch_branch
         from graph.state import AgentState
         from core.types import UserRequest, Intent
@@ -67,7 +67,22 @@ class TestGraphState(unittest.TestCase):
             user_id="u1",
             session_id="s1",
         )
-        self.assertEqual(dispatch_branch(state), "multimodal")
+        self.assertEqual(dispatch_branch(state), "document")
+
+    def test_dispatch_routes_mixed_requests_to_multimodal(self):
+        from graph.routing import dispatch_branch
+        from graph.state import AgentState
+        from core.types import UserRequest, Intent
+
+        for images, audio in ((["image1"], []), ([], ["audio1"])):
+            with self.subTest(images=images, audio=audio):
+                state = AgentState(
+                    request=UserRequest(query="analyze", documents=["doc1"], images=images, audio=audio),
+                    intent=Intent.DOCUMENT_SUMMARIZE,
+                    user_id="u1",
+                    session_id="s1",
+                )
+                self.assertEqual(dispatch_branch(state), "multimodal")
 
     def test_pick_k_returns_positive(self):
         from graph.routing import pick_k
